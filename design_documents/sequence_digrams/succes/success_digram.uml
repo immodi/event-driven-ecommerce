@@ -1,0 +1,73 @@
+@startuml
+'=========================================
+' SUCCESS FLOW 
+'=========================================
+title Successful Order Flow
+
+actor Client
+participant "API Gateway" as Gateway
+participant "Cart Service" as Cart
+participant "Inventory Service" as Inventory
+participant "Order Service" as Order
+participant "Event Bus" as Bus
+participant "Payment Service" as Payment
+
+== Order Placement ==
+
+Client -> Gateway: POST /checkout
+activate Gateway
+
+Gateway -> Cart: GET /cart/{userId}
+activate Cart
+Cart --> Gateway: Cart details
+deactivate Cart
+
+Gateway -> Inventory: POST /inventory/check
+activate Inventory
+Inventory -> Inventory: Verify stock availability
+Inventory --> Gateway: Stock available (OK)
+deactivate Inventory
+
+Gateway -> Order: POST /orders
+activate Order
+Order -> Order: Create order (PENDING)
+Order -> Bus: Publish OrderCreated
+deactivate Order
+
+Gateway --> Client: 201 Order created
+deactivate Gateway
+
+== Payment Processing ==
+
+Bus -> Payment: Consume OrderCreated
+activate Payment
+Payment -> Payment: Process payment
+Payment -> Order: Direct Update\nUpdate payment status (PAID)
+activate Order
+Order -> Order: Update payment status
+deactivate Order
+deactivate Payment
+
+== Inventory Reservation ==
+
+Bus -> Inventory: Consume OrderCreated
+activate Inventory
+Inventory -> Inventory: Reserve stock
+Inventory -> Order: Direct Update\nUpdate inventory status (RESERVED)
+activate Order
+Order -> Order: Update inventory status
+Order -> Order: Check if PAID + RESERVED\n→ Set status (CONFIRMED)
+deactivate Order
+deactivate Inventory
+
+== Order Status Check ==
+
+Client -> Gateway: GET /orders/{orderId}
+activate Gateway
+Gateway -> Order: GET /orders/{orderId}
+activate Order
+Order --> Gateway: Order details (CONFIRMED)
+deactivate Order
+Gateway --> Client: Order confirmed
+deactivate Gateway
+@enduml

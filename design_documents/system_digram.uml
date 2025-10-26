@@ -1,0 +1,57 @@
+@startuml
+title Event-Driven E-Commerce System (Events matched to sequence diagram)
+
+skinparam rectangle {
+  BackgroundColor #f7f7f7
+  BorderColor #555
+  RoundCorner 10
+}
+skinparam componentStyle rectangle
+skinparam shadowing false
+
+actor "Client (Web Frontend)" as Client
+
+' ==== API LAYER ====
+rectangle "API Gateway Layer" as GatewayLayer {
+  rectangle "API Gateway" as Gateway
+}
+
+' ==== CORE SERVICES (Sync) ====
+rectangle "Core Services Layer" as CoreLayer {
+  rectangle "User Service" as UserSvc
+  rectangle "Product Service" as ProductSvc
+  rectangle "Cart Service" as CartSvc
+  rectangle "Order Service" as OrderSvc
+}
+
+' ==== ASYNC / EVENT-DRIVEN SERVICES ====
+rectangle "Async Services Layer" as AsyncLayer {
+  rectangle "Payment Service" as PaymentSvc
+  rectangle "Inventory Service" as InventorySvc
+}
+
+' ==== EVENT BUS ====
+rectangle "Event Bus" as EventBus #e8e8ff
+
+' ==== CLIENT INTERACTIONS ====
+Client --> Gateway : REST HTTP\n(Login, View Products,\nAdd to Cart, Checkout)
+
+Gateway --> UserSvc : Sync REST call\n(Login / Register)
+Gateway --> ProductSvc : Sync REST call\n(Get Products / Details)
+Gateway --> CartSvc : Sync REST call\n(Add / Remove / View Cart)
+Gateway --> OrderSvc : Sync REST call\n(Place Order, Check Status)
+
+' ==== EVENT PUBLISHING (aligned with sequence diagram) ====
+OrderSvc --> EventBus : Publish\n(OrderCreated)
+
+PaymentSvc --> EventBus : Publish\n(PaymentSucceeded, PaymentFailed)
+
+InventorySvc --> EventBus : Publish\n(StockReserved, StockReleased)
+
+' ==== EVENT CONSUMPTION (aligned with sequence diagram) ====
+EventBus --> PaymentSvc : Consume\n(OrderCreated)
+
+EventBus --> InventorySvc : Consume\n(OrderCreated)
+
+EventBus --> OrderSvc : Consume\n(PaymentSucceeded,\nStockReserved\n→ Update Order status to 'CONFIRMED')
+@enduml

@@ -1,0 +1,80 @@
+@startuml
+'=========================================
+' FAILURE FLOW - PAYMENT FAILED
+'=========================================
+title Failed Order Flow - Payment Failure
+
+actor Client
+participant "API Gateway" as Gateway
+participant "Cart Service" as Cart
+participant "Inventory Service" as Inventory
+participant "Order Service" as Order
+participant "Event Bus" as Bus
+participant "Payment Service" as Payment
+
+== Order Placement ==
+
+Client -> Gateway: POST /checkout
+activate Gateway
+Gateway -> Cart: GET /cart/{userId}
+activate Cart
+Cart --> Gateway: Cart details
+deactivate Cart
+
+Gateway -> Inventory: POST /inventory/check
+activate Inventory
+Inventory -> Inventory: Verify stock availability
+Inventory --> Gateway: Stock available (OK)
+deactivate Inventory
+
+Gateway -> Order: POST /orders
+activate Order
+Order -> Order: Create order (PENDING)
+Order -> Bus: Publish OrderCreated
+deactivate Order
+Gateway --> Client: 201 Order created
+deactivate Gateway
+
+== Payment Processing (Failed) ==
+
+Bus -> Payment: Consume OrderCreated
+activate Payment
+Payment -> Payment: Process payment
+Payment -> Payment: ❌ Payment declined
+Payment -> Order: Direct Update\nUpdate payment status (FAILED)
+activate Order
+Order -> Order: Update payment status (FAILED)
+Order -> Order: Set status (PAYMENT_FAILED)
+Order -> Bus: Publish OrderCancelled
+deactivate Order
+deactivate Payment
+
+== Inventory Release ==
+
+Bus -> Inventory: Consume OrderCancelled
+activate Inventory
+Inventory -> Inventory: Release reserved stock
+Inventory -> Order: Direct Update\nInventory released
+activate Order
+Order -> Order: Update inventory status (RELEASED)
+deactivate Order
+deactivate Inventory
+
+== Order Completion ==
+
+Order -> Order: Mark order as FAILED
+activate Order
+Order -> Order: Final status (PAYMENT_FAILED)
+deactivate Order
+
+== Order Status Check ==
+
+Client -> Gateway: GET /orders/{orderId}
+activate Gateway
+Gateway -> Order: GET /orders/{orderId}
+activate Order
+Order --> Gateway: Order details (PAYMENT_FAILED)
+deactivate Order
+Gateway --> Client: ❌ Order failed
+deactivate Gateway
+@enduml

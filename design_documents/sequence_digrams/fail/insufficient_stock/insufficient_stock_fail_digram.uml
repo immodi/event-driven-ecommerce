@@ -1,0 +1,32 @@
+@startuml
+'=========================================
+' FAILURE FLOW - INSUFFICIENT STOCK
+'=========================================
+title Failed Order Flow - Insufficient Stock
+
+actor Client
+participant "API Gateway" as Gateway
+participant "Cart Service" as Cart
+participant "Inventory Service" as Inventory
+participant "Order Service" as Order
+participant "Event Bus" as Bus
+participant "Payment Service" as Payment
+
+== Order Placement ==
+
+Client -> Gateway: POST /checkout
+activate Gateway
+Gateway -> Cart: GET /cart/{userId}
+activate Cart
+Cart --> Gateway: Cart details
+deactivate Cart
+
+Gateway -> Inventory: POST /inventory/check
+activate Inventory
+Inventory -> Inventory: Verify stock availability
+Inventory --> Gateway: ❌ Stock unavailable
+deactivate Inventory
+
+Gateway --> Client: 400 Insufficient stock
+deactivate Gateway
+@enduml
