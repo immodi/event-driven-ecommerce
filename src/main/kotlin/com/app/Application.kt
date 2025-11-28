@@ -1,4 +1,4 @@
-package com.example
+package com.app
 
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.autoconfigure.domain.EntityScan
@@ -6,8 +6,8 @@ import org.springframework.boot.runApplication
 
 @SpringBootApplication(scanBasePackages = ["com"])
 @EntityScan(basePackages = ["com.user", "com.product", "com.order", "com.cart", "com.payment", "com.inventory"])
-class DemoApplication
+class Application
 
 fun main(args: Array<String>) {
-	runApplication<DemoApplication>(*args)
+	runApplication<Application>(*args)
 }
