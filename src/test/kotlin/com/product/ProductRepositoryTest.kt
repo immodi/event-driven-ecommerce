@@ -1,26 +1,29 @@
 package com.product
 
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.assertNotNull
+import org.junit.jupiter.api.assertNull
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest
 import org.springframework.boot.test.autoconfigure.orm.jpa.AutoConfigureTestEntityManager
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest
 import org.springframework.test.context.ContextConfiguration
+import kotlin.test.assertEquals
 
 @DataJpaTest
 @AutoConfigureTestEntityManager
 @ContextConfiguration(classes = [com.app.Application::class])
 class ProductRepositoryTest {
-
     @Autowired
     private lateinit var productRepository: ProductRepository
 
     @Test
     fun `should save product with required fields`() {
-        val product = Product(
-            name = "Gaming Laptop",
-            price = 1299.99
-        )
+        val product =
+            Product(
+                name = "Gaming Laptop",
+                price = 1299.99,
+            )
 
         val saved = productRepository.save(product)
 
@@ -31,14 +34,15 @@ class ProductRepositoryTest {
 
     @Test
     fun `should save product with all fields`() {
-        val product = Product(
-            name = "Mechanical Keyboard",
-            description = "RGB backlit keyboard",
-            price = 149.99,
-            imageUrl = "https://example.com/keyboard.jpg",
-            category = "Peripherals",
-            originalPrice = 199.99
-        )
+        val product =
+            Product(
+                name = "Mechanical Keyboard",
+                description = "RGB backlit keyboard",
+                price = 149.99,
+                imageUrl = "https://example.com/keyboard.jpg",
+                category = "Peripherals",
+                originalPrice = 199.99,
+            )
 
         val saved = productRepository.save(product)
 
@@ -108,14 +112,15 @@ class ProductRepositoryTest {
 
     @Test
     fun `should handle null optional fields`() {
-        val product = Product(
-            name = "Basic Product",
-            price = 50.0,
-            description = null,
-            imageUrl = null,
-            category = null,
-            originalPrice = null
-        )
+        val product =
+            Product(
+                name = "Basic Product",
+                price = 50.0,
+                description = null,
+                imageUrl = null,
+                category = null,
+                originalPrice = null,
+            )
 
         val saved = productRepository.save(product)
 

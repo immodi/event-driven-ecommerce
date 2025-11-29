@@ -2,8 +2,8 @@ package com.app
 
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.autoconfigure.domain.EntityScan
-import org.springframework.data.jpa.repository.config.EnableJpaRepositories
 import org.springframework.boot.runApplication
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories
 
 @SpringBootApplication(scanBasePackages = ["com"])
 @EntityScan(
@@ -13,8 +13,8 @@ import org.springframework.boot.runApplication
         "com.order",
         "com.cart",
         "com.payment",
-        "com.inventory"
-    ]
+        "com.inventory",
+    ],
 )
 @EnableJpaRepositories(
     basePackages = [
@@ -23,8 +23,8 @@ import org.springframework.boot.runApplication
         "com.order",
         "com.cart",
         "com.payment",
-        "com.inventory"
-    ]
+        "com.inventory",
+    ],
 )
 class Application
 
