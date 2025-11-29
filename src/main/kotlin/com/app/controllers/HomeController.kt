@@ -19,9 +19,6 @@ class HomeController {
                 originalPrice = 199.99,
                 imageUrl = "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80",
                 category = "Electronics",
-                rating = 4.0,
-                reviewCount = 128,
-                badge = "sale"
             ),
             Product(
                 id = 2,
@@ -30,9 +27,6 @@ class HomeController {
                 price = 199.99,
                 imageUrl = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80",
                 category = "Electronics",
-                rating = 5.0,
-                reviewCount = 94,
-                badge = "new"
             ),
             Product(
                 id = 3,
@@ -42,9 +36,6 @@ class HomeController {
                 originalPrice = 119.99,
                 imageUrl = "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80",
                 category = "Fashion",
-                rating = 4.0,
-                reviewCount = 76,
-                badge = "sale"
             ),
             Product(
                 id = 4,
@@ -53,9 +44,6 @@ class HomeController {
                 price = 59.99,
                 imageUrl = "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80",
                 category = "Home",
-                rating = 5.0,
-                reviewCount = 210,
-                badge = "bestseller"
             )
         )
 

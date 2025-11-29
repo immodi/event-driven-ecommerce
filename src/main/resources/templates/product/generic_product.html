@@ -10,21 +10,6 @@
                  th:alt="${product.name}"
                  class="w-full h-full object-cover transition duration-300 hover:scale-105">
         </div>
-
-        <!-- Badge -->
-        <div th:if="${product.badge}" class="absolute top-3 left-3">
-            <span th:switch="${product.badge}" class="text-xs font-bold px-2 py-1 rounded">
-                <span th:case="'sale'" class="bg-red-500 text-white">SALE</span>
-                <span th:case="'new'" class="bg-green-500 text-white">NEW</span>
-                <span th:case="'bestseller'" class="bg-blue-500 text-white">BESTSELLER</span>
-                <span th:case="*" class="bg-gray-500 text-white" th:text="${product.badge}">BADGE</span>
-            </span>
-        </div>
-
-        <!-- Wishlist Button -->
-        <button class="wishlist-btn absolute top-3 right-3 bg-white rounded-full w-8 h-8 flex items-center justify-center shadow-md hover:scale-110 transition duration-200">
-            <i class="far fa-heart text-gray-400"></i>
-        </button>
     </div>
 
     <!-- Product Info -->
@@ -37,17 +22,6 @@
 
         <!-- Description (optional) -->
         <p th:if="${product.description}" class="text-sm text-gray-600 mb-3 line-clamp-2" th:text="${product.description}">Product description</p>
-
-        <!-- Rating -->
-        <div class="flex items-center mb-3">
-            <div class="flex text-yellow-400">
-                <!-- Fixed: Complete the star icon elements -->
-                <i th:each="star : ${#numbers.sequence(1, 5)}"
-                   th:class="${star <= product.rating ? 'fas fa-star' : 'far fa-star'}"></i>
-            </div>
-            <span class="text-sm text-gray-500 ml-2"
-                  th:text="'(' + ${product.reviewCount} + ')'">(0)</span>
-        </div>
 
         <!-- Price -->
         <div class="flex items-center justify-between mb-4">
