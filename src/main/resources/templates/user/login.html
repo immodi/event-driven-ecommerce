@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+
+<head>
+    <title th:text="${pageTitle}">Login</title>
+    <th:block layout:fragment="head">
+        <style>
+            .password-toggle:hover {
+                color: #4f46e5;
+            }
+        </style>
+    </th:block>
+</head>
+
+<body>
+<div layout:fragment="content" class="w-full h-screen flex items-center justify-center bg-gray-50">
+
+    <div class="w-[480px] bg-white p-10 rounded-2xl shadow-xl">
+
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h2 class="text-3xl font-bold text-gray-900">Welcome Back</h2>
+            <p class="text-gray-600 mt-1">
+                Don’t have an account?
+                <a href="/users/register"
+                   class="text-indigo-600 hover:text-indigo-500 font-medium">Create one</a>
+            </p>
+        </div>
+
+        <!-- Flash Messages -->
+        <div class="space-y-3 mb-6">
+            <div th:if="${success}"
+                 class="p-4 text-sm text-green-700 bg-green-100 rounded-lg">
+                <i class="fas fa-check-circle mr-2"></i>
+                <span th:text="${success}"></span>
+            </div>
+
+            <div th:if="${message}"
+                 class="p-4 text-sm text-blue-700 bg-blue-100 rounded-lg">
+                <i class="fas fa-info-circle mr-2"></i>
+                <span th:text="${message}"></span>
+            </div>
+
+            <div th:if="${error}"
+                 class="p-4 text-sm text-red-700 bg-red-100 rounded-lg">
+                <i class="fas fa-exclamation-circle mr-2"></i>
+                <span th:text="${error}"></span>
+            </div>
+        </div>
+
+        <!-- Login Form -->
+        <form th:action="@{/users/login}"
+              method="post"
+              th:object="${loginRequest}"
+              class="space-y-6">
+
+            <!-- Email -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                <div class="relative">
+                    <input type="email" th:field="*{email}" required
+                           placeholder="you@example.com"
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg pl-10 focus:ring-indigo-500 focus:border-indigo-500">
+                    <i class="fas fa-envelope absolute left-3 top-3 text-gray-400"></i>
+                </div>
+            </div>
+
+            <!-- Password -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                <div class="relative">
+                    <input type="password" th:field="*{password}" required
+                           placeholder="Enter your password"
+                           id="password"
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg pl-10 pr-12 focus:ring-indigo-500 focus:border-indigo-500">
+                    <i class="fas fa-lock absolute left-3 top-3 text-gray-400"></i>
+
+                    <button type="button"
+                            class="password-toggle absolute right-3 top-3"
+                            onclick="togglePassword()">
+                        <i class="fas fa-eye text-gray-400"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit"
+                    class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-lg font-medium transition duration-300">
+                Sign In
+            </button>
+        </form>
+
+    </div>
+</div>
+
+<!-- Scripts -->
+<th:block layout:fragment="scripts">
+    <script>
+        function togglePassword() {
+            const field = document.getElementById("password");
+            const icon = document.querySelector(".password-toggle i");
+
+            if (field.type === "password") {
+                field.type = "text";
+                icon.classList.remove("fa-eye");
+                icon.classList.add("fa-eye-slash");
+            } else {
+                field.type = "password";
+                icon.classList.remove("fa-eye-slash");
+                icon.classList.add("fa-eye");
+            }
+        }
+    </script>
+</th:block>
+
+</body>
+</html>
