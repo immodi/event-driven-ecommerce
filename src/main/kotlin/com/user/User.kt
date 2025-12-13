@@ -1,10 +1,13 @@
 package com.user
 
+import com.cart.CartItem
+import jakarta.persistence.CascadeType
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
+import jakarta.persistence.OneToMany
 import jakarta.persistence.Table
 
 @Entity
@@ -18,4 +21,6 @@ data class User(
     val email: String = "",
     @Column(nullable = false)
     val passwordHash: String = "",
+    @OneToMany(mappedBy = "user", cascade = [CascadeType.ALL], orphanRemoval = true)
+    val cartItems: List<CartItem> = emptyList(),
 )

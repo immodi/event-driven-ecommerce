@@ -21,14 +21,22 @@
     <!-- Products Section -->
     <section class="py-16 bg-gray-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <!-- Products Grid -->
+            <!-- No Products Message -->
             <div th:if="${products == null or products.empty}" class="text-center py-8">
                 <p class="text-gray-500">No products found</p>
             </div>
 
+            <!-- Products Grid -->
             <div class="product-grid">
-                <div th:each="product : ${products}"
-                     th:insert="~{product/generic_product :: product-card(product=${product})}">
+                <div th:each="product : ${products}">
+                    <form th:action="@{/cart/add}" method="post" class="inline-block">
+                        <!-- Hidden inputs to send productId and quantity -->
+                        <input type="hidden" name="productId" th:value="${product.id}" />
+                        <input type="hidden" name="quantity" value="1" />
+
+                        <!-- Insert the product card -->
+                        <div th:insert="~{product/generic_product :: product-card(product=${product})}"></div>
+                    </form>
                 </div>
             </div>
         </div>

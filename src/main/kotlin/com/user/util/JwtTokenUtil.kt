@@ -9,8 +9,10 @@ import java.util.Date
 import javax.crypto.SecretKey
 
 @Component
-class JwtTokenUtil {
-    private var secret: String = System.getenv("JWT_SECRET")
+class JwtTokenUtil(
+    private val secret: String = System.getenv("JWT_SECRET") ?: throw IllegalArgumentException("JWT_SECRET must not be null"),
+) {
+//    private var secret: String = System.getenv("JWT_SECRET")
 
     @Value("\${jwt.expiration:86400000}")
     private val expiration: Long = 86400000
@@ -45,13 +47,20 @@ class JwtTokenUtil {
             .body
             .subject
 
-    fun getUserIdFromToken(token: String): Long =
-        Jwts
-            .parserBuilder()
-            .setSigningKey(key)
-            .build()
-            .parseClaimsJws(token)
-            .body["userId"] as Long
+    fun getUserIdFromToken(token: String): Long {
+        val claims =
+            Jwts
+                .parserBuilder()
+                .setSigningKey(key)
+                .build()
+                .parseClaimsJws(token)
+                .body
+
+        return when (val userIdAny = claims["userId"]) {
+            is Number -> userIdAny.toLong()
+            else -> throw IllegalArgumentException("Invalid userId in token")
+        }
+    }
 
     fun validateToken(token: String): Boolean =
         try {
