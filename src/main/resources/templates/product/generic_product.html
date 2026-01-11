@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Product Card Fragment -->
+<div th:fragment="product-card(product)" class="product-card bg-white rounded-xl shadow-md overflow-hidden">
+    <div class="relative">
+        <!-- Product Image -->
+        <div class="w-full h-64 bg-gray-200 overflow-hidden">
+            <img th:src="${product.imageUrl}"
+                 th:alt="${product.name}"
+                 class="w-full h-full object-cover transition duration-300 hover:scale-105">
+        </div>
+    </div>
+
+    <!-- Product Info -->
+    <div class="p-4">
+        <!-- Category -->
+        <p class="text-sm text-gray-500 mb-1" th:text="${product.category}">Category</p>
+
+        <!-- Name -->
+        <h3 class="product-name font-semibold text-lg mb-2" th:text="${product.name}">Product Name</h3>
+
+        <!-- Description (optional) -->
+        <p th:if="${product.description}" class="text-sm text-gray-600 mb-3 line-clamp-2" th:text="${product.description}">Product description</p>
+
+        <!-- Price -->
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <span class="text-xl font-bold text-gray-900"
+                      th:text="'$' + ${#numbers.formatDecimal(product.price, 1, 2)}">$0.00</span>
+                <span th:if="${product.originalPrice}"
+                      class="text-sm text-gray-500 line-through ml-2"
+                      th:text="'$' + ${#numbers.formatDecimal(product.originalPrice, 1, 2)}">$0.00</span>
+            </div>
+            <div th:if="${product.originalPrice}" class="text-sm font-semibold text-red-600">
+                <span th:text="${#numbers.formatDecimal((1 - (product.price / product.originalPrice)) * 100, 0, 0)} + '% OFF'">0% OFF</span>
+            </div>
+        </div>
+
+        <!-- Add to Cart Button -->
+        <button class="add-to-cart w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition duration-300 flex items-center justify-center gap-2"
+                th:attr="data-product-id=${product.id}">
+            <i class="fas fa-shopping-cart"></i>
+            Add to Cart
+        </button>
+    </div>
+</div>
+</body>
+</html>

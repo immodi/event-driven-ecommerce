@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Home Page</title>
+
+    <th:block layout:fragment="head">
+        <link rel="stylesheet" th:href="@{/css/home/home.css}" />
+    </th:block>
+</head>
+<body>
+<div layout:fragment="content">
+    <!-- Hero Section -->
+    <section class="hero-section bg-gradient-to-r from-purple-600 to-indigo-700 text-white py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-4xl md:text-6xl font-bold mb-6">Welcome to Our Store</h1>
+            <p class="text-xl mb-8">Discover amazing products at great prices</p>
+            <a href="#products" class="bg-white text-purple-700 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition duration-300">
+                Shop Now
+            </a>
+        </div>
+    </section>
+
+    <!-- Featured Products Section -->
+    <section id="products" class="py-16 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4">Featured Products</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">Check out our handpicked selection of top products</p>
+            </div>
+
+            <!-- Debug: Check if products exist -->
+            <div th:if="${featuredProducts == null or featuredProducts.empty}" class="text-center py-8">
+                <p class="text-gray-500">No products found</p>
+            </div>
+
+            <div class="product-grid">
+                <div th:each="product : ${featuredProducts}"
+                     th:insert="~{product/generic_product :: product-card(product=${product})}">
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<th:block layout:fragment="scripts">
+    <script th:src="@{/js/home/home.js}"></script>
+</th:block>
+</body>
+</html>
