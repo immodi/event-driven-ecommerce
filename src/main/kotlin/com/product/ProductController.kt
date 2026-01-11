@@ -3,42 +3,28 @@ package com.product
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.servlet.mvc.support.RedirectAttributes
 
 @Controller
-class ProductController {
-    @GetMapping("/products")
+@RequestMapping("/products")
+class ProductController(
+    private val productService: ProductServiceInterface,
+) {
+    @GetMapping
     fun allProductsPage(model: Model): String {
-        val featuredProducts =
-            listOf(
-                Product(
-                    id = 1,
-                    name = "Wireless Headphones",
-                    description = "Noise cancelling wireless headphones with premium sound quality",
-                    price = 149.99,
-                    originalPrice = 199.99,
-                    imageUrl = "",
-                    category = "Electronics",
-                ),
-                Product(
-                    id = 2,
-                    name = "Smart Watch Pro",
-                    description = "Advanced smartwatch with health monitoring features",
-                    price = 199.99,
-                    imageUrl = "",
-                    category = "Electronics",
-                ),
-                Product(
-                    id = 3,
-                    name = "Designer Backpack",
-                    description = "Waterproof backpack with laptop compartment",
-                    price = 89.99,
-                    originalPrice = 119.99,
-                    imageUrl = "",
-                    category = "Fashion",
-                ),
-            )
-
-        model.addAttribute("products", featuredProducts)
+        val products = productService.getAllProducts()
+        model.addAttribute("products", products)
         return "product/products"
+    }
+
+    @GetMapping("/random")
+    fun addRandomProduct(redirectAttributes: RedirectAttributes): String {
+        val randomProduct = productService.addRandomProduct()
+        redirectAttributes.addFlashAttribute(
+            "success",
+            "Random product '${randomProduct.name}' added successfully!",
+        )
+        return "redirect:/products"
     }
 }

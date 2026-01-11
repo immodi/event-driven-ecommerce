@@ -37,12 +37,16 @@
             </div>
         </div>
 
-        <!-- Add to Cart Button -->
-        <button class="add-to-cart w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition duration-300 flex items-center justify-center gap-2"
-                th:attr="data-product-id=${product.id}">
-            <i class="fas fa-shopping-cart"></i>
-            Add to Cart
-        </button>
+        <!-- Add to Cart Form -->
+        <form th:action="@{/cart/add}" method="post" class="flex flex-col">
+            <input type="hidden" name="productId" th:value="${product.id}" />
+            <input type="hidden" name="quantity" value="1" />
+            <button type="submit"
+                    class="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition duration-300 flex items-center justify-center gap-2">
+                <i class="fas fa-shopping-cart"></i>
+                Add to Cart
+            </button>
+        </form>
     </div>
 </div>
 </body>

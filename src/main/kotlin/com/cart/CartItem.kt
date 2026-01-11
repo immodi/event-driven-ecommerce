@@ -4,6 +4,7 @@ import com.product.Product
 import com.user.User
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
+import jakarta.persistence.FetchType
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
@@ -14,14 +15,15 @@ import jakarta.persistence.Table
 @Entity
 @Table(name = "cart_items")
 data class CartItem(
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long = 0,
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
-    val user: User,
-    @ManyToOne
+    val user: User = User(),
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "product_id", nullable = false)
-    val product: Product,
+    val product: Product = Product(),
     @Column(nullable = false)
-    val quantity: Int,
+    val quantity: Int = 0,
 )

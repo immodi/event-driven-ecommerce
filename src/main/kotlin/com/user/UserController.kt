@@ -1,7 +1,9 @@
 package com.user
 
+import com.app.util.UserSessionUtil
 import com.user.dto.LoginRequest
 import com.user.dto.RegisterRequest
+import com.user.util.JwtTokenUtil
 import jakarta.servlet.http.HttpSession
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Controller
@@ -20,9 +22,19 @@ class UserController
     @Autowired
     constructor(
         private val userService: UserServiceInterface,
+        private val jwtTokenUtil: JwtTokenUtil,
     ) {
+        private var userSessionUtil = UserSessionUtil(jwtTokenUtil)
+
         @GetMapping("/register")
-        fun registerPage(model: Model): String {
+        fun registerPage(
+            session: HttpSession,
+            model: Model,
+        ): String {
+            if (userSessionUtil.isUserAuthed(session)) {
+                return "redirect:/user/profile"
+            }
+
             model["registerRequest"] =
                 RegisterRequest(
                     name = "",
@@ -38,8 +50,13 @@ class UserController
         fun loginPage(
             @RequestParam(required = false) error: String?,
             @RequestParam(required = false) logout: String?,
+            session: HttpSession,
             model: Model,
         ): String {
+            if (userSessionUtil.isUserAuthed(session)) {
+                return "redirect:/users/profile"
+            }
+
             model["loginRequest"] = LoginRequest(email = "", password = "")
             model["pageTitle"] = "Login - Our Store"
 
@@ -54,53 +71,83 @@ class UserController
             return "user/login"
         }
 
-//    @GetMapping("/profile")
-//    fun profilePage(model: Model): String {
-//
-//        // TODO: Replace mock user with actual UserDetails or DB user
-//        val mockUser = mapOf(
-//            "id" to 1,
-//            "name" to "John Doe",
-//            "email" to "john.doe@example.com",
-//            "joinDate" to "January 15, 2024",
-//            "orders" to 5,
-//            "totalSpent" to "$349.85"
-//        )
-//
-//        model["user"] = mockUser
-//        model["pageTitle"] = "My Profile - Our Store"
-//
-//        return "user/profile"
-//    }
+        @GetMapping("/profile")
+        fun profilePage(
+            session: HttpSession,
+            model: Model,
+            redirectAttributes: RedirectAttributes,
+        ): String {
+            val sessionToken = userSessionUtil.getSessionToken(session)
+            if (sessionToken.isNullOrBlank()) {
+                redirectAttributes.addFlashAttribute("error", "Please log in first")
+                return "redirect:/users/login"
+            }
+
+            return try {
+                val userId = jwtTokenUtil.getUserIdFromToken(sessionToken)
+                val user = userService.getUserById(userId)
+
+                model.addAttribute("user", user)
+                "user/profile"
+            } catch (e: Exception) {
+                print("unable to redirect to profile after login: ")
+                println(e)
+
+                userSessionUtil.clearSession(session)
+
+                redirectAttributes.addFlashAttribute(
+                    "error",
+                    "Your session has expired. Please log in again.",
+                )
+
+                "redirect:/users/login"
+            }
+        }
 
         @PostMapping("/register")
         fun handleRegistration(
             @ModelAttribute("registerRequest") registerRequest: RegisterRequest,
             redirectAttributes: RedirectAttributes,
-        ): String =
+        ): String {
             try {
                 userService.registerUser(registerRequest)
                 redirectAttributes.addFlashAttribute("success", "Account created successfully!")
-                "redirect:/users/login"
+                return "redirect:/users/login"
             } catch (e: Exception) {
                 redirectAttributes.addFlashAttribute("error", e.message ?: "Registration failed")
                 redirectAttributes.addFlashAttribute("registerRequest", registerRequest)
-                "redirect:/users/register"
+                return "redirect:/users/register"
             }
+        }
 
         @PostMapping("/login")
         fun handleLogin(
             @ModelAttribute("loginRequest") loginRequest: LoginRequest,
             session: HttpSession,
             redirectAttributes: RedirectAttributes,
-        ): String =
+        ): String {
             try {
                 val authResponse = userService.authenticateUser(loginRequest)
-                session.setAttribute("jwt", authResponse.token)
-                "redirect:/"
+//                session.setAttribute("jwt", authResponse.token)
+                userSessionUtil.setSessionToken(session, authResponse.token)
+                return "redirect:/users/profile"
             } catch (e: Exception) {
                 redirectAttributes.addFlashAttribute("error", e.message ?: "Log in failed")
                 redirectAttributes.addFlashAttribute("loginRequest", loginRequest)
-                "redirect:/users/login"
+                return "redirect:/users/login"
             }
+        }
+
+        @PostMapping("/logout")
+        fun handleUserLogout(
+            session: HttpSession,
+            redirectAttributes: RedirectAttributes,
+        ): String {
+            userSessionUtil.clearSession(session)
+            session.invalidate()
+
+            redirectAttributes.addFlashAttribute("message", "You have been logged out successfully.")
+
+            return "redirect:/users/login"
+        }
     }

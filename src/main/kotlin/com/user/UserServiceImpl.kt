@@ -1,5 +1,4 @@
 package com.user
-import com.user.config.SecurityConfig
 import com.user.dto.AuthResponse
 import com.user.dto.LoginRequest
 import com.user.dto.RegisterRequest
@@ -14,13 +13,12 @@ import org.springframework.transaction.annotation.Transactional
 @Transactional
 class UserServiceImpl(
     private val userRepository: UserRepository,
+    private val passwordEncoder: BCryptPasswordEncoder,
+    private val jwtTokenUtil: JwtTokenUtil,
 ) : UserServiceInterface {
     private val tokenBlacklist = mutableSetOf<String>()
-    private val passwordEncoder: BCryptPasswordEncoder = SecurityConfig().passwordEncoder()
-    private val jwtTokenUtil: JwtTokenUtil = JwtTokenUtil()
 
     override fun registerUser(request: RegisterRequest): AuthResponse {
-        // Check if passwords match
         if (request.password != request.confirmPassword) {
             throw IllegalArgumentException("Passwords do not match")
         }
@@ -29,7 +27,6 @@ class UserServiceImpl(
             throw IllegalArgumentException("Email already registered")
         }
 
-        // Create new user
         val user =
             User(
                 name = request.name,
@@ -37,10 +34,7 @@ class UserServiceImpl(
                 passwordHash = passwordEncoder.encode(request.password),
             )
 
-        // Save user
         val savedUser = userRepository.save(user)
-
-        // Generate JWT token
         val token = jwtTokenUtil.generateToken(savedUser.email, savedUser.id)
 
         return AuthResponse(
@@ -128,8 +122,6 @@ class UserServiceImpl(
 
     override fun logout(token: String) {
         tokenBlacklist.add(token)
-        // In production, you might want to store blacklisted tokens in Redis
-        // with expiration time matching the token's remaining validity
     }
 
     override fun getAllUsers(): List<UserResponse> =

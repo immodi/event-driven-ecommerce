@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+
+<head>
+    <title>Profile</title>
+    <th:block layout:fragment="head">
+        <style>
+            .profile-card {
+                transition: all 0.3s ease;
+            }
+            .profile-card:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            }
+        </style>
+    </th:block>
+</head>
+
+<body>
+<div layout:fragment="content" class="min-h-screen bg-gray-50 py-12">
+    <div class="max-w-4xl mx-auto px-4">
+        <!-- Header -->
+        <div class="text-center mb-10">
+            <h1 class="text-3xl font-bold text-gray-900">Your Profile</h1>
+            <p class="text-gray-600 mt-2">Manage your account information</p>
+        </div>
+
+        <!-- Flash Messages -->
+        <div class="space-y-3 mb-8 max-w-lg mx-auto">
+            <div th:if="${success}"
+                 class="p-4 text-sm text-green-700 bg-green-100 rounded-lg">
+                <i class="fas fa-check-circle mr-2"></i>
+                <span th:text="${success}"></span>
+            </div>
+
+            <div th:if="${message}"
+                 class="p-4 text-sm text-blue-700 bg-blue-100 rounded-lg">
+                <i class="fas fa-info-circle mr-2"></i>
+                <span th:text="${message}"></span>
+            </div>
+
+            <div th:if="${error}"
+                 class="p-4 text-sm text-red-700 bg-red-100 rounded-lg">
+                <i class="fas fa-exclamation-circle mr-2"></i>
+                <span th:text="${error}"></span>
+            </div>
+        </div>
+
+        <!-- Profile Card -->
+        <div class="bg-white rounded-2xl shadow-lg p-8 profile-card">
+            <div class="grid md:grid-cols-1 gap-8">
+                <!-- Left Column: Profile Information -->
+                <div class="space-y-6">
+                    <div class="flex items-center mb-6">
+                        <div class="w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-user text-indigo-600 text-2xl"></i>
+                        </div>
+                        <div class="ml-6">
+                            <h2 class="text-xl font-semibold text-gray-900" th:text="${user.name}">User Name</h2>
+                            <p class="text-gray-600" th:text="${user.email}">user@example.com</p>
+                        </div>
+                    </div>
+
+                    <!-- User Info -->
+                    <div class="space-y-4">
+                        <div>
+                            <h3 class="text-sm font-medium text-gray-500 mb-2">Account Details</h3>
+                            <div class="space-y-3">
+                                <div class="flex justify-between py-2 border-b border-gray-100">
+                                    <span class="text-gray-600">User ID</span>
+                                    <span class="font-medium" th:text="${user.id}">#001</span>
+                                </div>
+                                <div class="flex justify-between py-2 border-b border-gray-100">
+                                    <span class="text-gray-600">Member Since</span>
+                                    <span class="font-medium text-gray-900">
+                                        <span th:if="${user.createdAt}" th:text="${#dates.format(user.createdAt, 'MMM dd, yyyy')}">
+                                            Jan 01, 2024
+                                        </span>
+                                        <span th:text="${user.createdAt ?: '-'}">-</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Logout Button -->
+                    <div class="pt-4">
+                        <form th:action="@{/users/logout}" method="post" class="mt-4">
+                            <button type="submit"
+                                    class="w-full cursor-pointer flex items-center justify-center px-4 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                                <i class="fas fa-sign-out-alt mr-2"></i>
+                                Sign Out
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

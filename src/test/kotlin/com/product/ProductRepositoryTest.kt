@@ -23,6 +23,7 @@ class ProductRepositoryTest {
             Product(
                 name = "Gaming Laptop",
                 price = 1299.99,
+                quantity = 1,
             )
 
         val saved = productRepository.save(product)
@@ -42,6 +43,7 @@ class ProductRepositoryTest {
                 imageUrl = "https://example.com/keyboard.jpg",
                 category = "Peripherals",
                 originalPrice = 199.99,
+                quantity = 1,
             )
 
         val saved = productRepository.save(product)
@@ -57,9 +59,9 @@ class ProductRepositoryTest {
 
     @Test
     fun `should find products by name`() {
-        productRepository.save(Product(name = "Laptop", price = 999.99))
-        productRepository.save(Product(name = "Laptop", price = 1299.99))
-        productRepository.save(Product(name = "Mouse", price = 29.99))
+        productRepository.save(Product(name = "Laptop", price = 999.99, quantity = 12))
+        productRepository.save(Product(name = "Laptop", price = 1299.99, quantity = 1))
+        productRepository.save(Product(name = "Mouse", price = 29.99, quantity = 11))
 
         val laptops = productRepository.findByName("Laptop")
 
@@ -69,7 +71,7 @@ class ProductRepositoryTest {
 
     @Test
     fun `should return empty list when no products match name`() {
-        productRepository.save(Product(name = "Keyboard", price = 79.99))
+        productRepository.save(Product(name = "Keyboard", price = 79.99, quantity = 12))
 
         val result = productRepository.findByName("NonExistent")
 
@@ -78,7 +80,7 @@ class ProductRepositoryTest {
 
     @Test
     fun `should find product by id`() {
-        val product = Product(name = "Monitor", price = 299.99)
+        val product = Product(name = "Monitor", price = 299.99, quantity = 12)
         val saved = productRepository.save(product)
 
         val found = productRepository.findById(saved.id).orElse(null)
@@ -90,7 +92,7 @@ class ProductRepositoryTest {
 
     @Test
     fun `should delete product`() {
-        val product = Product(name = "Headphones", price = 99.99)
+        val product = Product(name = "Headphones", price = 99.99, quantity = 12)
         val saved = productRepository.save(product)
 
         productRepository.deleteById(saved.id)
@@ -101,9 +103,9 @@ class ProductRepositoryTest {
 
     @Test
     fun `should count all products`() {
-        productRepository.save(Product(name = "Product1", price = 10.0))
-        productRepository.save(Product(name = "Product2", price = 20.0))
-        productRepository.save(Product(name = "Product3", price = 30.0))
+        productRepository.save(Product(name = "Product1", price = 10.0, quantity = 12))
+        productRepository.save(Product(name = "Product2", price = 20.0, quantity = 12))
+        productRepository.save(Product(name = "Product3", price = 30.0, quantity = 12))
 
         val count = productRepository.count()
 
@@ -120,6 +122,7 @@ class ProductRepositoryTest {
                 imageUrl = null,
                 category = null,
                 originalPrice = null,
+                quantity = 12,
             )
 
         val saved = productRepository.save(product)
