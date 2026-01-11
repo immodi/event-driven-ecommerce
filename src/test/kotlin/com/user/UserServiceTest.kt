@@ -4,6 +4,8 @@ import com.app.Application
 import com.user.dto.LoginRequest
 import com.user.dto.RegisterRequest
 import com.user.util.JwtTokenUtil
+import io.jsonwebtoken.SignatureAlgorithm
+import io.jsonwebtoken.security.Keys
 import jakarta.persistence.EntityNotFoundException
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -13,28 +15,19 @@ import org.junit.jupiter.api.assertNull
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.autoconfigure.orm.jpa.AutoConfigureTestEntityManager
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest
-import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Import
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import org.springframework.test.context.ContextConfiguration
 import kotlin.test.assertEquals
 
-@TestConfiguration
-class TestSecurityConfig {
-    @Bean
-    fun passwordEncoder(): BCryptPasswordEncoder = BCryptPasswordEncoder()
-
-    @Bean
-    fun jwtTokenUtil(): JwtTokenUtil = JwtTokenUtil()
-}
-
 @DataJpaTest
 @AutoConfigureTestEntityManager
+@Import(UserServiceTest.TestConfig::class)
 @ContextConfiguration(
     classes = [
         Application::class,
         UserServiceImpl::class,
-        TestSecurityConfig::class,
     ],
 )
 class UserServiceTest {
@@ -43,6 +36,17 @@ class UserServiceTest {
 
     @Autowired
     private lateinit var userRepository: UserRepository
+
+    class TestConfig {
+        @Bean
+        fun passwordEncoder(): BCryptPasswordEncoder = BCryptPasswordEncoder()
+
+        @Bean
+        fun jwtTokenUtil(): JwtTokenUtil {
+            val key = Keys.secretKeyFor(SignatureAlgorithm.HS256)
+            return JwtTokenUtil(secret = key.encoded.toString(Charsets.ISO_8859_1))
+        }
+    }
 
     @Test
     fun `should register new user`() {
