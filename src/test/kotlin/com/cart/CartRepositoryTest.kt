@@ -35,8 +35,8 @@ class CartRepositoryTest {
         val saved = cartRepository.save(cartItem)
 
         assertNotNull(saved.id)
-        assertEquals(user.id, saved.user.id)
-        assertEquals(product.id, saved.product.id)
+        assertEquals(user.id, saved.user?.id ?: 0)
+        assertEquals(product.id, saved.product?.id ?: 0)
         assertEquals(2, saved.quantity)
     }
 
@@ -73,8 +73,8 @@ class CartRepositoryTest {
 
         val items = cartRepository.findAllByUser(user)
         assertEquals(2, items.size)
-        assertTrue(items.any { it.product.id == product1.id })
-        assertTrue(items.any { it.product.id == product2.id })
+        assertTrue(items.any { it.product?.id == product1.id })
+        assertTrue(items.any { it.product?.id == product2.id })
     }
 
     @Test

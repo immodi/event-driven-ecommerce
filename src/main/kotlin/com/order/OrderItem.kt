@@ -17,12 +17,12 @@ data class OrderItem(
     val id: Long = 0,
     @ManyToOne
     @JoinColumn(name = "order_id", nullable = false)
-    val order: Order,
+    val order: Order? = null,
     @ManyToOne
     @JoinColumn(name = "product_id", nullable = false)
-    val product: Product,
+    val product: Product? = null,
     @Column(nullable = false)
-    val quantity: Int,
+    val quantity: Int = 0,
     @Column(nullable = false)
-    val price: Double,
+    val price: Double = 0.toDouble(),
 )

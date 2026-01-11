@@ -26,4 +26,6 @@ interface CartServiceInterface {
     fun addOrUpdateCart(request: CartItemRequest)
 
     fun clearCart(userId: Long)
+
+    fun checkoutCart(userId: Long)
 }

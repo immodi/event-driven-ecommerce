@@ -20,10 +20,13 @@ data class CartItem(
     val id: Long = 0,
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
-    val user: User = User(),
+    val user: User? = null,
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "product_id", nullable = false)
-    val product: Product = Product(),
+    val product: Product? = null,
     @Column(nullable = false)
     val quantity: Int = 0,
-)
+) {
+    override fun toString(): String =
+        "CartItem(id=$id, userId=${user?.id ?: "null"}, productId=${product?.id ?: "null"}, quantity=$quantity)"
+}

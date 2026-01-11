@@ -23,4 +23,6 @@ data class User(
     val passwordHash: String = "",
     @OneToMany(mappedBy = "user", cascade = [CascadeType.ALL], orphanRemoval = true)
     val cartItems: List<CartItem> = emptyList(),
-)
+) {
+    override fun toString(): String = "User(id=$id, name=$name, email=$email)"
+}

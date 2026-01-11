@@ -3,6 +3,8 @@ package com.cart
 import com.app.util.UserSessionUtil
 import com.cart.dto.CartItemRequest
 import com.cart.dto.CartItemResponse
+import com.order.OrderServiceInterface
+import com.payment.StripeService
 import com.user.util.JwtTokenUtil
 import jakarta.servlet.http.HttpSession
 import org.springframework.stereotype.Controller
@@ -18,6 +20,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes
 @RequestMapping("/cart")
 class CartController(
     private val cartService: CartServiceInterface,
+    private val orderService: OrderServiceInterface,
+    private val stripeService: StripeService,
     private val jwtTokenUtil: JwtTokenUtil,
 ) {
     private val userSessionUtil = UserSessionUtil(jwtTokenUtil)
@@ -36,6 +40,15 @@ class CartController(
 
         return try {
             val userId = jwtTokenUtil.getUserIdFromToken(sessionToken)
+            val pendingOrder = orderService.findPendingOrder(userId)
+            if (pendingOrder != null) {
+                val items = orderService.getOrderItems(pendingOrder.id)
+                if (items != null) {
+                    val stripeUrl = stripeService.createCheckoutSession(pendingOrder, items)
+                    return "redirect:$stripeUrl"
+                }
+            }
+
             val cartItems: List<CartItemResponse> = cartService.getCartItems(userId)
 
             val totalPrice = cartItems.sumOf { it.price * it.quantity }
@@ -46,6 +59,7 @@ class CartController(
 
             "cart/cart_view"
         } catch (e: Exception) {
+            println(e)
             userSessionUtil.clearSession(session)
             redirectAttributes.addFlashAttribute("error", "Session expired. Please log in again.")
             "redirect:/users/login"
@@ -151,6 +165,30 @@ class CartController(
             "redirect:/cart"
         } catch (e: Exception) {
             redirectAttributes.addFlashAttribute("error", e.message ?: "Failed to clear cart.")
+            "redirect:/cart"
+        }
+    }
+
+    @GetMapping("/checkout")
+    fun checkoutCart(
+        session: HttpSession,
+        redirectAttributes: RedirectAttributes,
+    ): String {
+        val sessionToken = userSessionUtil.getSessionToken(session)
+        if (sessionToken.isNullOrBlank()) {
+            redirectAttributes.addFlashAttribute("error", "Please log in first")
+            return "redirect:/users/login"
+        }
+
+        return try {
+            val userId = jwtTokenUtil.getUserIdFromToken(sessionToken)
+
+            cartService.checkoutCart(userId)
+
+            redirectAttributes.addFlashAttribute("success", "Order created successfully. Your cart has been cleared.")
+            "redirect:/cart"
+        } catch (e: Exception) {
+            redirectAttributes.addFlashAttribute("error", e.message ?: "Failed to checkout cart.")
             "redirect:/cart"
         }
     }
