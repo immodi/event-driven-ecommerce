@@ -14,7 +14,7 @@ A **Spring Boot modular monolith** implementing an event-driven e-commerce platf
 ## Tech Stack
 
 - **Backend**: Spring Boot 3.x (Kotlin)  
-- **Database**: Some form of SQL DB (not yet decided)  
+- **Database**: SQLite  
 - **Messaging**: Apache Kafka  
 - **API**: REST (JSON)  
 
