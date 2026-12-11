@@ -39,4 +39,4 @@ jwt:
 stripe:
   webhook-key: ${STRIPE_WEBHOOK_SEC_KEY}
   secret-key: ${STRIPE_SEC_KEY}
-  public-key: ${STRIPE_PUB_KEY}}
+  public-key: ${STRIPE_PUB_KEY}

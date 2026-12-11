@@ -175,7 +175,6 @@ class CartServiceImpl(
             )
 
         eventBus.publishAsync("order-events", orderEvent)
-
         cartRepository.deleteAllByUser(user)
     }
 }

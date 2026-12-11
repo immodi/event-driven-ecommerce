@@ -50,7 +50,6 @@ class CartController(
             }
 
             val cartItems: List<CartItemResponse> = cartService.getCartItems(userId)
-
             val totalPrice = cartItems.sumOf { it.price * it.quantity }
 
             model.addAttribute("cartItems", cartItems)
@@ -174,21 +173,27 @@ class CartController(
         session: HttpSession,
         redirectAttributes: RedirectAttributes,
     ): String {
-        val sessionToken = userSessionUtil.getSessionToken(session)
-        if (sessionToken.isNullOrBlank()) {
+        val token = userSessionUtil.getSessionToken(session)
+        if (token.isNullOrBlank()) {
             redirectAttributes.addFlashAttribute("error", "Please log in first")
             return "redirect:/users/login"
         }
 
         return try {
-            val userId = jwtTokenUtil.getUserIdFromToken(sessionToken)
+            val userId = jwtTokenUtil.getUserIdFromToken(token)
 
             cartService.checkoutCart(userId)
 
-            redirectAttributes.addFlashAttribute("success", "Order created successfully. Your cart has been cleared.")
+            redirectAttributes.addFlashAttribute(
+                "success",
+                "Redirecting to payment…",
+            )
             "redirect:/cart"
         } catch (e: Exception) {
-            redirectAttributes.addFlashAttribute("error", e.message ?: "Failed to checkout cart.")
+            redirectAttributes.addFlashAttribute(
+                "error",
+                e.message ?: "Failed to checkout cart.",
+            )
             "redirect:/cart"
         }
     }
