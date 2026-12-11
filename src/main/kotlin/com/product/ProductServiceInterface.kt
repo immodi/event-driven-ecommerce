@@ -10,5 +10,6 @@ interface ProductServiceInterface {
     fun addRandomProduct(): Product
 
     fun deleteProduct(id: Long)
+
     fun searchProducts(name: String): List<Product>
 }

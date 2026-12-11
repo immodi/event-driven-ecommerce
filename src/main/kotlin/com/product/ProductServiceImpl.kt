@@ -41,6 +41,5 @@ class ProductServiceImpl(
         productRepository.deleteById(id)
     }
 
-    override fun searchProducts(name: String): List<Product> =
-        productRepository.findByNameContainingIgnoreCase(name)
+    override fun searchProducts(name: String): List<Product> = productRepository.findByNameContainingIgnoreCase(name)
 }

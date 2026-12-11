@@ -24,11 +24,12 @@ class ProductController(
         @RequestParam(required = false) name: String?,
         model: Model,
     ): String {
-        val products = if (name.isNullOrBlank()) {
-            productService.getAllProducts()
-        } else {
-            productService.searchProducts(name)
-        }
+        val products =
+            if (name.isNullOrBlank()) {
+                productService.getAllProducts()
+            } else {
+                productService.searchProducts(name)
+            }
         model.addAttribute("products", products)
         model.addAttribute("searchTerm", name ?: "")
         return "product/search"
