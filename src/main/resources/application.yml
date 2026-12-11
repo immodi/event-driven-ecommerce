@@ -1,4 +1,6 @@
 spring:
+  app:
+    url: ${APP_URL}
   datasource:
     url: ${DB_URL}
     username: ${DB_USER}
@@ -13,9 +15,28 @@ spring:
       hibernate:
         format_sql: true
 
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+    consumer:
+      group-id: ${KAFKA_CONSUMER_GROUP:cart-service-group}
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.eventbus,*"
+        spring.json.value.default.type: com.eventbus.Event
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
 server:
   port: ${PORT:8080}
 
 jwt:
   secret: ${JWT_SECRET}
   expiration: 86400000
+
+stripe:
+  webhook-key: ${STRIPE_WEBHOOK_SEC_KEY}
+  secret-key: ${STRIPE_SEC_KEY}
+  public-key: ${STRIPE_PUB_KEY}

@@ -2,6 +2,7 @@ package com.cart
 
 import com.app.Application
 import com.cart.dto.CartItemRequest
+import com.eventbus.EventBus
 import com.product.Product
 import com.product.ProductRepository
 import com.user.User
@@ -11,14 +12,19 @@ import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertNotNull
+import org.mockito.Mockito.mock
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.autoconfigure.orm.jpa.AutoConfigureTestEntityManager
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
+import org.springframework.context.annotation.Import
 import org.springframework.test.context.ContextConfiguration
 import kotlin.test.assertEquals
 
 @DataJpaTest
 @AutoConfigureTestEntityManager
+@Import(CartServiceTest.TestConfig::class)
 @ContextConfiguration(
     classes = [
         Application::class,
@@ -26,6 +32,12 @@ import kotlin.test.assertEquals
     ],
 )
 class CartServiceTest {
+    @Configuration
+    class TestConfig {
+        @Bean
+        fun eventBus(): EventBus = mock()
+    }
+
     @Autowired
     private lateinit var cartService: CartServiceInterface
 

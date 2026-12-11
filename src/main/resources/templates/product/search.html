@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Search Products</title>
+    <th:block layout:fragment="head">
+        <link rel="stylesheet" th:href="@{/css/home/home.css}" />
+    </th:block>
+</head>
+<body>
+<div layout:fragment="content">
+    <!-- Hero Section -->
+    <section class="hero-section bg-gradient-to-r from-purple-600 to-indigo-700 text-white py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-4xl md:text-5xl font-bold mb-6">Search Results</h1>
+            <p class="text-xl mb-8" th:if="${searchTerm != null and !searchTerm.isEmpty()}">
+                Showing results for: <span class="font-bold">"<span th:text="${searchTerm}"></span>"</span>
+            </p>
+            <p class="text-xl mb-8" th:unless="${searchTerm != null and !searchTerm.isEmpty()}">
+                Browse our complete collection of amazing products
+            </p>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section class="py-16 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Search Results Info -->
+            <div th:if="${searchTerm != null and !searchTerm.isEmpty()}" class="mb-6">
+                <p class="text-gray-700 text-lg">
+                    Found <span class="font-semibold text-purple-600" th:text="${products.size()}"></span>
+                    <span th:text="${products.size() == 1 ? 'product' : 'products'}"></span>
+                </p>
+                <a th:href="@{/products}" class="text-purple-600 hover:text-purple-800 underline">
+                    ← View all products
+                </a>
+            </div>
+
+            <!-- No Products Message -->
+            <div th:if="${products == null or products.empty}" class="text-center py-8">
+                <i class="fas fa-search text-6xl text-gray-300 mb-4"></i>
+                <p class="text-gray-500 text-xl mb-4" th:if="${searchTerm != null and !searchTerm.isEmpty()}">
+                    No products found matching "<span class="font-semibold" th:text="${searchTerm}"></span>"
+                </p>
+                <p class="text-gray-500 text-xl mb-4" th:unless="${searchTerm != null and !searchTerm.isEmpty()}">
+                    No products found
+                </p>
+                <a th:href="@{/products}"
+                   class="inline-block px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition duration-200">
+                    Browse All Products
+                </a>
+            </div>
+
+            <!-- Products Grid -->
+            <div class="product-grid" th:if="${products != null and !products.empty}">
+                <div th:each="product : ${products}">
+                    <form th:action="@{/cart/add}" method="post" class="inline-block">
+                        <!-- Hidden inputs to send productId and quantity -->
+                        <input type="hidden" name="productId" th:value="${product.id}" />
+                        <input type="hidden" name="quantity" value="1" />
+
+                        <!-- Insert the product card -->
+                        <div th:insert="~{product/generic_product :: product-card(product=${product})}"></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<th:block layout:fragment="scripts">
+</th:block>
+</body>
+</html>

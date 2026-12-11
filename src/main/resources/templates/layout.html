@@ -31,13 +31,18 @@
                     </div>
                 </div>
                 <div class="flex items-center space-x-4">
-                    <div class="hidden sm:flex items-center bg-gray-100 rounded-full px-3 py-1">
+                    <form method="get" action="/products/search" class="hidden sm:flex items-center bg-gray-100 rounded-full px-3 py-1">
                         <i class="fas fa-search text-gray-400 mr-2"></i>
-                        <input type="text" placeholder="Search products..." class="bg-transparent border-none focus:outline-none focus:ring-0 text-sm">
-                    </div>
+                        <input
+                                type="text"
+                                name="name"
+                                placeholder="Search products..."
+                                class="bg-transparent border-none focus:outline-none focus:ring-0 text-sm w-48"
+                        />
+                    </form>
                     <a href="/cart" class="p-2 text-gray-400 hover:text-gray-500 relative">
                         <i class="fas fa-shopping-cart text-lg"></i>
-<!--                        <span class="cart-badge">3</span>-->
+                        <!--                        <span class="cart-badge">3</span>-->
                     </a>
                     <a href="/users/login" class="p-2 text-gray-400 hover:text-gray-500">
                         <i class="fas fa-user text-lg"></i>
